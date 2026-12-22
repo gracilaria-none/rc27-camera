@@ -1,115 +1,65 @@
-# rc27-camera · 分支目录
+# imu_map · FDILink 串口驱动
 
-ROBOCON「女娲补天」机器人感知工作区，面向 **Ubuntu 22.04 / ROS 2 Humble**。`main` 只维护目录。每个交付分支的根目录都是可独立构建的工作区。
+[分支目录](https://github.com/gracilaria-none/rc27-camera/tree/main) · [完整工作区](https://github.com/gracilaria-none/rc27-camera/tree/2204_ws) · [验证记录](https://github.com/gracilaria-none/rc27-camera/blob/2204_ws/docs/validation.md)
 
-要联调相机、IMU 和地图，先取 [`2204_ws`](https://github.com/gracilaria-none/rc27-camera/tree/2204_ws)。只需单个功能时，从下表进入对应分支。
+解析加速度、角速度和四元数，按有效姿态帧发布 `/imu/data_raw`。本分支是只含 [`imu_map`](src/imu_map) 的 ROS 2 Humble 工作区。
 
-## 目录
+## 安装与构建
 
-| 分支 | 类型 | 交付物 | 一句话效果 |
-|---|---|---|---|
-| [`2204_ws`](https://github.com/gracilaria-none/rc27-camera/tree/2204_ws) | 集成工作区 | Ubuntu 22.04 / ROS 2 Humble | 一次构建 5 个包，在 Docker 中用虚拟串口和合成图像跑完整联调。 |
-| [`grasp_detector`](https://github.com/gracilaria-none/rc27-camera/tree/grasp_detector) | ROS 2 包（Python） | 真空吸盘抓取检测 | 用腕部 RGB-D 图像和试提信号区分抓稳、空抓、掉落与证据不足。 |
-| [`imu_map`](https://github.com/gracilaria-none/rc27-camera/tree/imu_map) | ROS 2 包（Python） | FDILink 串口驱动 | 解析加速度、角速度和四元数，按有效姿态帧发布 `/imu/data_raw`。 |
-| [`robocon_map`](https://github.com/gracilaria-none/rc27-camera/tree/robocon_map) | ROS 2 包（C++ / Python） | 场地定位与目标跟踪 | 将相机观测投影到场地，显示机器人位姿、路径和已确认目标。 |
-| [`rgbd_cube_and_tower_free`](https://github.com/gracilaria-none/rc27-camera/tree/rgbd_cube_and_tower_free) | ROS 2 包（C++ / Python） | Free · 无地面参考的目标识别 | 根据目标自身几何形状识别单箱、叠放和塔，适合看不到地面的视角。 |
-| [`rgbd_cube_and_tower_rt`](https://github.com/gracilaria-none/rc27-camera/tree/rgbd_cube_and_tower_rt) | ROS 2 包（C++ / Python） | RT · 移动相机目标识别 | 逐帧估计支撑面，识别单箱、叠放和塔，适合支撑面可见的移动相机。 |
-
-## 各交付物的具体效果
-
-### `2204_ws` · 五包联调
-
-通过 Linux 虚拟串口送入 FDILink 数据，先后接入 Free、RT 的合成相机，检查地图是否确认红箱、双色箱和蓝塔，并验证 IMU 断流后进入 `lost`。抓取节点另用腕部相机模拟器测试。
-
-[无设备验证记录](https://github.com/gracilaria-none/rc27-camera/blob/2204_ws/docs/validation.md) 包含 168 项通过的 pytest 用例、1 项跳过的版权检查和 7 项联调结果。尚未接入真实硬件。
-
-### `grasp_detector` · 抓取状态
-
-试提后同时检查颜色和深度。连续帧稳定才输出 `GRASPED`。目标远离时，依据此前是否抓稳区分 `NOT_GRASPED` 和 `DROPPED`。数据不足时输出 `UNKNOWN`。
-
-### `imu_map` · 串口输入
-
-校验 FDILink 数据帧，合并最近一次加速度与当前姿态。无设备时可用固定样例检查分段输入、错误校验和恢复同步。串口波特率默认 921600。
-
-### `robocon_map` · 场地地图
-
-支持内置模拟和外部话题两种输入，跟踪场地坐标中的目标。定位依赖初始位姿，未接入外部校正时会累积漂移。窗口用于调试和观测，程序不控制底盘。
-
-### `rgbd_cube_and_tower_free` 与 `rgbd_cube_and_tower_rt` · 两种深度识别方式
-
-两版都输出检测 JSON、按距离排列的 N×3 矩阵和标注图。监控窗口可同时查看彩色图、伪彩深度图和检测结果。Free 依赖物体轮廓和尺寸。RT 利用当前帧的支撑面，地面可见区域不足时需检查检测状态。
-
-## 运行效果
-
-展开查看 Docker 中录制的模拟画面。图像、串口输入和运动均由软件生成，实机表现还需单独验证。
-
-<details>
-<summary>真空吸盘抓取检测</summary>
-
-抓取成功 → 空抓 → 抓稳后掉落。[抓稳](https://raw.githubusercontent.com/gracilaria-none/rc27-camera/grasp_detector/docs/demo/grasp-mixed.png) · [空抓](https://raw.githubusercontent.com/gracilaria-none/rc27-camera/grasp_detector/docs/demo/grasp-miss.png) · [掉落](https://raw.githubusercontent.com/gracilaria-none/rc27-camera/grasp_detector/docs/demo/grasp-drop.png)
-
-![真空吸盘抓取检测模拟运行](https://raw.githubusercontent.com/gracilaria-none/rc27-camera/grasp_detector/docs/demo/grasp.gif)
-
-</details>
-
-<details>
-<summary>场地定位与目标跟踪</summary>
-
-从 R1 出发，沿青色虚线移动并记录 5 个目标。[查看原始截图](https://raw.githubusercontent.com/gracilaria-none/rc27-camera/robocon_map/docs/demo/field.png)
-
-![场地定位与目标跟踪模拟运行](https://raw.githubusercontent.com/gracilaria-none/rc27-camera/robocon_map/docs/demo/field.gif)
-
-</details>
-
-<details>
-<summary>Free · 无地面参考的目标识别</summary>
-
-Free 版在无地面参考的合成场景中识别蓝塔、红箱和双色箱。[查看原始截图](https://raw.githubusercontent.com/gracilaria-none/rc27-camera/rgbd_cube_and_tower_free/docs/demo/free.png)
-
-![Free · 无地面参考的目标识别模拟运行](https://raw.githubusercontent.com/gracilaria-none/rc27-camera/rgbd_cube_and_tower_free/docs/demo/free.gif)
-
-</details>
-
-<details>
-<summary>RT · 移动相机目标识别</summary>
-
-RT 版在带红蓝地面的合成场景中估计支撑面并识别三个目标。[查看原始截图](https://raw.githubusercontent.com/gracilaria-none/rc27-camera/rgbd_cube_and_tower_rt/docs/demo/rt.png)
-
-![RT · 移动相机目标识别模拟运行](https://raw.githubusercontent.com/gracilaria-none/rc27-camera/rgbd_cube_and_tower_rt/docs/demo/rt.gif)
-
-</details>
-
-## 取用与安装
-
-### 用 Docker 运行完整工作区
-
-安装 Docker 后，在能访问 Docker Hub 和 Ubuntu、ROS 软件源的环境中运行。测试容器关闭外部网络，无需相机、串口或桌面。
+使用 Ubuntu 22.04 和 ROS 2 Humble。先安装 Git、colcon 并初始化 rosdep。以下命令从新终端开始，已克隆时直接进入工作区。
 
 ```bash
-git clone --single-branch --branch 2204_ws https://github.com/gracilaria-none/rc27-camera.git 2204_ws
-cd 2204_ws
-./scripts/docker.sh
-```
-
-### 在原生 Humble 环境中运行单包
-
-以 Free 版为例。先安装 ROS 2 Humble、colcon 并初始化 rosdep，使用未加载其他 ROS 版本的终端。其余分支的 README 也包含各自的安装和启动命令。
-
-```bash
-git clone --single-branch --branch rgbd_cube_and_tower_free https://github.com/gracilaria-none/rc27-camera.git rgbd_cube_and_tower_free
-cd rgbd_cube_and_tower_free
+git clone --single-branch --branch imu_map https://github.com/gracilaria-none/rc27-camera.git imu_map
+cd imu_map
 source /opt/ros/humble/setup.bash
-sudo apt-get install -y build-essential cmake python3-dev pybind11-dev
 rosdep update --rosdistro humble
 rosdep install --from-paths src --ignore-src --rosdistro humble -y
-colcon build --packages-select rgbd_cube_and_tower_free
+colcon build --packages-select imu_map
 source install/setup.bash
-export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=104
-ros2 launch rgbd_cube_and_tower_free cube_and_tower.launch.py source:=synthetic
 ```
 
-## 维护约定
+## 无设备测试
 
-- `main` 仅保存本目录及 Git 忽略规则。新增交付分支时，同步更新目录和用法。
-- 功能分支按 `src/<包名>` 放置代码，安装和测试命令从分支根目录运行。
-- 需要组合运行时使用 `2204_ws`，保留各包原有许可证声明。各分支的后续改动需分别同步。
+测试时选择空闲的 ROS 域，避免模拟话题进入实机系统。
+
+```bash
+export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=104
+python3 -m pytest -q src/imu_map/test/test_fdilink.py
+```
+
+测试使用固定样例字节和模拟串口，验证分段输入、帧校验、丢弃坏帧和重新同步。要跑虚拟串口到地图的整条链路，请使用 [集成分支](https://github.com/gracilaria-none/rc27-camera/tree/2204_ws) 的 Docker 测试。
+
+## 接入设备
+
+先停止模拟程序。在能读取串口的终端中加载工作区，并按实际设备路径和波特率调整参数。
+
+```bash
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+ros2 run imu_map imu_map --ros-args -p port:=/dev/ttyUSB0 -p baud:=921600
+```
+
+另开同域终端，加载 ROS 环境后执行 `ros2 topic echo /imu/data_raw --once` 或 `ros2 topic hz /imu/data_raw`。需要排查串口时，先停掉驱动，再用 [串口探测脚本](tools/imu_probe.py) 检查候选波特率和帧头。
+
+| 参数 | 默认值 | 用途 |
+|---|---|---|
+| `port` | `/dev/ttyUSB0` | 串口设备 |
+| `baud` | `921600` | 通信速率，8N1 |
+| `frame_id` | `imu_link` | 消息坐标系 |
+| `topic` | `imu/data_raw` | 发布 `sensor_msgs/msg/Imu` 的相对话题名 |
+
+[驱动](src/imu_map/imu_map/imu_map.py) 解析 `0x40` 加速度帧和 `0x41` 姿态帧。收到第一份有效加速度后，每个有效姿态帧触发一次发布，时间戳取自节点时钟。设备坐标系原样保留，上车前需核对重力方向、角速度符号和安装角。
+
+## 复测
+
+在工作区根目录运行。测试使用合成数据或固定样例，硬件精度和持续运行稳定性仍需实测。
+
+```bash
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=104 QT_QPA_PLATFORM=offscreen
+colcon test --packages-select imu_map --return-code-on-test-failure
+colcon test-result --verbose
+```
+
+IMU 模板中的版权头检查标记为跳过。
