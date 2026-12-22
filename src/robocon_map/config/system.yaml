@@ -1,0 +1,19 @@
+imu_topic: /imu/data_raw
+camera_prefix: /rgbd_cube_and_tower_free
+camera_frame: ''  # 非空则严格匹配
+imu_to_base_rpy_deg: [0, 0, 0]
+camera_xyz: [0.18, 0.0, 0.55]
+camera_rpy_deg: [0, 0, 0]  # 光学坐标转为前左上后，相对于底盘的旋转
+fixed_camera_ready: false  # 实机标定并锁定机械臂后才改为 true
+matrix_degrees: false
+matrix_reference_deg: 0.0
+matrix_height_delta_m: 0.0  # 目标中心高度减相机高度
+stationary_seconds: 0.8
+zupt: false  # 实机默认使用显式静止信号，匀速与静止不可仅凭 IMU 区分
+max_gap: 0.15
+max_age: 0.25
+drift_warn_s: 5.0
+merge_m: 0.14
+min_hits: 3
+max_range: 4.0
+accel_sign: 1.0  # 若实测加速度方向与物理加速方向相反，设为 -1.0

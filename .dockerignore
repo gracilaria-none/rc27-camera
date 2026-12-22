@@ -1,0 +1,11 @@
+**
+!src/
+!src/**
+!scripts/
+!scripts/**
+!tools/
+!tools/**
+**/__pycache__/
+**/.pytest_cache/
+**/*.py[cod]
+**/*.egg-info/

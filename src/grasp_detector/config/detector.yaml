@@ -1,0 +1,37 @@
+grasp_detector:
+  ros__parameters:
+    # 实机输入，彩色图和深度图须像素对齐、分辨率一致，时间戳使用同一时钟。
+    color_topic: /camera/color/image_raw
+    depth_topic: /camera/aligned_depth_to_color/image_raw
+    lifted_topic: /grasp/lifted
+    sync_slop_s: 0.04
+    frame_timeout_s: 0.6
+
+    # 归一化 ROI，左上角和宽高，尽量避开吸盘、支架和背景。
+    roi_x: 0.2
+    roi_y: 0.2
+    roi_width: 0.6
+    roi_height: 0.6
+
+    # OpenCV HSV。红色跨越色相首尾，蓝色为一个区间。
+    red_h_low_max: 10
+    red_h_high_min: 170
+    blue_h_min: 95
+    blue_h_max: 135
+    min_saturation: 90
+    min_value: 50
+    color_coverage: 0.85
+    mixed_min_share: 0.20
+    component_fraction: 0.75
+    min_centroid_separation: 0.18
+
+    # 以下距离仅为模拟演示值，实机须按安装高度和实际样本标定，单位为米。
+    near_min_m: 0.10
+    near_max_m: 0.22
+    far_min_m: 0.30
+    min_valid_ratio: 0.65
+    min_depth_support: 0.75
+    min_joint_ratio: 0.50
+    max_depth_change_m: 0.025
+    confirm_frames: 5
+    loss_frames: 3
