@@ -2,7 +2,7 @@
 
 [分支目录](https://github.com/gracilaria-none/rc27-camera/tree/main) · [验证记录](docs/validation.md)
 
-面向 **Ubuntu 22.04 / ROS 2 Humble**。五个包共用一个 `src/`，可用 Docker 运行无设备测试，也可在原生桌面查看图形界面。
+面向 **Ubuntu 22.04 / ROS 2 Humble**。六个包共用一个 `src/`，可用 Docker 运行无设备测试，也可在原生桌面查看图形界面。
 
 | 来源 | 功能包 | 用途 |
 |---|---|---|
@@ -11,6 +11,7 @@
 | imu_workspace | [robocon_map](src/robocon_map/README.md) | IMU 定位、相机观测投影和目标跟踪 |
 | depth_camera_workspace | [rgbd_cube_and_tower_free](src/rgbd_cube_and_tower_free/README.md) | 根据目标自身几何形状检测，无需看见地面 |
 | depth_camera_workspace | [rgbd_cube_and_tower_rt](src/rgbd_cube_and_tower_rt/README.md) | 逐帧拟合支撑面，检测立方体、叠放和塔 |
+| depth_camera_workspace | [rgbd_cube_and_tower_arm](src/rgbd_cube_and_tower_arm/README.md) | 四轴机械臂末端相机检测，输出相对 J1 的水平距离和底座方位角 |
 
 ## Docker 构建与无设备测试
 
@@ -71,6 +72,15 @@ RT 版在带红蓝地面的合成场景中估计支撑面并识别三个目标�
 
 </details>
 
+<details>
+<summary>ARM · 四轴机械臂末端视觉</summary>
+
+合成相机观察蓝塔、红箱和双色箱。右上显示相机斜距，右下按 J1 水平距离排序。[查看原始截图](docs/demo/arm.png)
+
+![ARM 版标注、深度图和 J1 底座矩阵](docs/demo/arm.gif)
+
+</details>
+
 ## 原生 Ubuntu 22.04 部署
 
 在已安装 ROS 2 Humble、colcon 和 rosdep 的干净终端中执行。若 rosdep 尚未初始化，先执行一次 `sudo rosdep init`。避免混用其他 ROS 发行版、虚拟环境和不同版本的 OpenCV。
@@ -100,19 +110,26 @@ ros2 launch grasp_detector grasp.launch.py simulate:=true scenario:=drop show_wi
 # 地图使用内置运动和观测模拟，无需串口
 ros2 launch robocon_map field.launch.py mode:=sim gui:=false
 
-# 深度相机的两个独立实现
+# 深度相机的三个独立实现
 ros2 launch rgbd_cube_and_tower_free cube_and_tower.launch.py source:=synthetic dashboard:=false
 ros2 launch rgbd_cube_and_tower_rt cube_and_tower.launch.py source:=synthetic dashboard:=false
+ros2 launch rgbd_cube_and_tower_arm cube_and_tower.launch.py source:=synthetic dashboard:=false
 ```
 
 原生环境可另开同域终端查看 `/grasp/status`、`/robocon_map/state` 或检测器前缀下的 `detections`。地图默认待机，在同域发送 `ros2 topic pub --once /robocon_map/start std_msgs/msg/Bool '{data: true}'` 启动。无设备联调脚本另用虚拟串口和真实节点走完整的传感器接口。
+
+### 四轴机械臂版本
+
+ARM 的模拟源提供同步相机位姿。在桌面运行时去掉 `dashboard:=false` 可同时查看相机斜距和 J1 水平距离。接入设备前，按实测数据填写 [arm.json](src/rgbd_cube_and_tower_arm/config/arm.json) 的尺寸、零位和相机外参。默认关节节点仅输出角度。
+
+ARM 的 `object_matrix` 使用底座系，不能直接代入地图的相机系矩阵接口。地图默认输入仍为 Free。详见 [ARM 坐标约定](src/rgbd_cube_and_tower_arm/README.md)。
 
 ## 接入硬件
 
 在原生 Humble 环境中，使用与驱动一致的域和发现设置，先退出所有模拟程序。下面的命令按需在不同终端执行。测试容器未安装 RealSense 驱动，也没有 USB 透传。
 
 1. **IMU**。检查串口权限和实际设备路径。默认 FDILink、921600 波特、8N1。执行 `ros2 run imu_map imu_map --ros-args -p port:=/dev/ttyUSB0 -p baud:=921600`。用 `ros2 topic hz /imu/data_raw` 检查频率，静止时核对重力方向、四元数和安装角。串口驱动按解析时间打戳。
-2. **深度相机**。先确认驱动已发布彩色图、对齐到彩色坐标的深度图和内参。已有驱动时运行 `ros2 launch rgbd_cube_and_tower_free cube_and_tower.launch.py source:=external dashboard:=false`。若已安装 `realsense2_camera` 且没有运行驱动，可改用 `source:=realsense`。两个检测包默认订阅 `/camera/camera/` 下的话题。
+2. **深度相机**。先确认驱动已发布彩色图、对齐到彩色坐标的深度图和内参。已有驱动时运行 `ros2 launch rgbd_cube_and_tower_free cube_and_tower.launch.py source:=external dashboard:=false`。若已安装 `realsense2_camera` 且没有运行驱动，可改用 `source:=realsense`。三个深度检测包默认订阅 `/camera/camera/` 下的话题。
 3. **地图**。按实测值修改 [system.yaml](src/robocon_map/config/system.yaml) 和 [field.yaml](src/robocon_map/config/field.yaml)。默认读 Free 的检测结果，使用 RT 时把 `camera_prefix` 改为 `/rgbd_cube_and_tower_rt`。运行 `ros2 launch robocon_map field.launch.py mode:=live gui:=false config:="$PWD/src/robocon_map/config/system.yaml" field:="$PWD/src/robocon_map/config/field.yaml"`。启动前保持静止至少 0.8 秒。固定相机标定并锁定后才能发送 `/robocon_map/camera_ready`，移动机械臂需要同步外参，详见[地图说明](src/robocon_map/README.md)。
 4. **腕部抓取**。按照实际相机话题修改 [detector.yaml](src/grasp_detector/config/detector.yaml)，该包默认前缀为 `/camera/`。运行 `ros2 launch grasp_detector grasp.launch.py config:="$PWD/src/grasp_detector/config/detector.yaml"`。试提前由控制程序发送 `/grasp/lifted=false`，试提完成后发送 true。按实测样本标定距离、ROI 和 HSV，详见[抓取说明](docs/grasp_detector.md)。
 
