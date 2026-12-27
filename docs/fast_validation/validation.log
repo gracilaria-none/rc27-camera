@@ -1,0 +1,30 @@
+#11 1.433 Finished <<< grasp_detector [0.78s]
+#11 2.193 Finished <<< imu_map [0.76s]
+#11 8.722 Finished <<< grasp_detector_fast [8.06s]
+#11 10.44 Finished <<< rgbd_cube_and_tower_arm [8.25s]
+#11 17.09 Finished <<< rgbd_cube_and_tower_arm_fast [8.37s]
+#11 18.84 Finished <<< rgbd_cube_and_tower_free [8.39s]
+#11 25.10 Finished <<< rgbd_cube_and_tower_rt [8.00s]
+#11 28.91 Finished <<< robocon_map [10.1s]
+#11 42.02 Finished <<< robocon_map_v4 [16.9s]
+#11 42.04 Summary: 9 packages finished [41.6s]
+Summary: 9 packages finished [25.8s]
+Summary: 468 tests, 0 errors, 0 failures, 1 skipped
+PASS grasp_detector: GRASPED -> DROPPED
+PASS grasp_detector_fast: GRASPED -> DROPPED
+PASS free: PTY -> 621 IMU messages, confirmed 1/3/25, IMU loss -> lost
+PASS rt: PTY -> 598 IMU messages, confirmed 1/3/25, IMU loss -> lost
+PASS sim detections
+PASS sim matrix
+PASS live matrix
+PASS live detections
+PASS sim detections
+PASS sim matrix
+PASS live matrix
+PASS live detections
+PASS live feedback: miss, repeated success, top layer only, drop
+PASS revisit: same ID, color/shape change, occlusion and invalid depth
+PASS clear view, reappearance, point match, single pick and timeout
+ROS messages including warm-up: {'matrix': 190, 'detections': 190, 'markers': 190, 'image': 190, 'dashboard_ready': 1}
+180 frames, 29.99 Hz, paired overlays + markers=180, core p50=8.89 ms, p95=10.63 ms, publisher stamp to JSON subscriber p50=16.05 ms, p95=18.95 ms
+last stats: {'candidates': 3, 'discarded': {'too_small': 39}, 'support_ms': 0.764, 'total_ms': 10.284, 'queue_ms': 0.379, 'pair_delta_ms': 0.0, 'local_ms': 12.218, 'processed': 190, 'overwritten': 0, 'out_of_order': 0, 'expired': 0, 'pose_delta_ms': 0.0, 'matrix_frame': 'sim_base', 'matrix_status': 'ok'}

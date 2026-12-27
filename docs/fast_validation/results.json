@@ -1,0 +1,233 @@
+{
+  "repeat": 3,
+  "results": [
+    {
+      "case": "arm",
+      "baseline": {
+        "frames": 360,
+        "mean_us": 5209.431583333333,
+        "p50_us": 5134.193,
+        "p95_us": 8740.548850000001,
+        "cpu_us": 7701.138638888889
+      },
+      "optimized": {
+        "frames": 360,
+        "mean_us": 2837.3776888888888,
+        "p50_us": 2758.0085,
+        "p95_us": 5547.172450000001,
+        "cpu_us": 7850.045483333333
+      },
+      "speedup": 1.8360021662725259,
+      "target_met": false
+    },
+    {
+      "case": "grasp",
+      "baseline": {
+        "frames": 480,
+        "mean_us": 2229.7778375,
+        "p50_us": 2374.9265,
+        "p95_us": 2798.0239500000002,
+        "cpu_us": 4682.580722916667
+      },
+      "optimized": {
+        "frames": 480,
+        "mean_us": 173.963325,
+        "p50_us": 144.57999999999998,
+        "p95_us": 285.17625,
+        "cpu_us": 281.63615625
+      },
+      "speedup": 12.817516781195115,
+      "target_met": true
+    },
+    {
+      "case": "grasp_noise",
+      "baseline": {
+        "frames": 480,
+        "mean_us": 3771.97366875,
+        "p50_us": 4045.7285,
+        "p95_us": 4590.76455,
+        "cpu_us": 6211.978839583334
+      },
+      "optimized": {
+        "frames": 480,
+        "mean_us": 685.9994062499999,
+        "p50_us": 707.634,
+        "p95_us": 922.0993999999998,
+        "cpu_us": 3844.07776875
+      },
+      "speedup": 5.49850864940162,
+      "target_met": false
+    },
+    {
+      "case": "map_vga",
+      "baseline": {
+        "frames": 400,
+        "mean_us": 106.895,
+        "p50_us": 96.65,
+        "p95_us": 152.99,
+        "cpu_us": 109.27
+      },
+      "optimized": {
+        "frames": 400,
+        "mean_us": 92.207,
+        "p50_us": 84.12,
+        "p95_us": 135.37,
+        "cpu_us": 95.45
+      },
+      "speedup": 1.1592937629464142,
+      "target_met": false
+    },
+    {
+      "case": "map_hd",
+      "baseline": {
+        "frames": 400,
+        "mean_us": 104.188,
+        "p50_us": 95.78,
+        "p95_us": 150.83,
+        "cpu_us": 107.61
+      },
+      "optimized": {
+        "frames": 400,
+        "mean_us": 92.789,
+        "p50_us": 83.52,
+        "p95_us": 136.72,
+        "cpu_us": 95.98
+      },
+      "speedup": 1.1228486135209992,
+      "target_met": false
+    },
+    {
+      "case": "map_busy",
+      "baseline": {
+        "frames": 400,
+        "mean_us": 154.698,
+        "p50_us": 140.26,
+        "p95_us": 230.85,
+        "cpu_us": 159.38
+      },
+      "optimized": {
+        "frames": 400,
+        "mean_us": 137.509,
+        "p50_us": 124.02,
+        "p95_us": 211.41,
+        "cpu_us": 141.53
+      },
+      "speedup": 1.1250027270942267,
+      "target_met": false
+    },
+    {
+      "case": "map_busy_gui",
+      "baseline": {
+        "frames": 400,
+        "mean_us": 1767.78,
+        "p50_us": 1745.81,
+        "p95_us": 2119.51,
+        "cpu_us": 1778.23
+      },
+      "optimized": {
+        "frames": 400,
+        "mean_us": 1751.08,
+        "p50_us": 1732.6,
+        "p95_us": 2081.55,
+        "cpu_us": 1760.8
+      },
+      "speedup": 1.0095369714690363,
+      "target_met": false
+    },
+    {
+      "case": "map_json",
+      "baseline": {
+        "frames": 400,
+        "mean_us": 116.188,
+        "p50_us": 107.27,
+        "p95_us": 147.16,
+        "cpu_us": 115.14
+      },
+      "optimized": {
+        "frames": 400,
+        "mean_us": 101.893,
+        "p50_us": 95.52,
+        "p95_us": 131.95,
+        "cpu_us": 103.08
+      },
+      "speedup": 1.1402942302218995,
+      "target_met": false
+    },
+    {
+      "case": "map_motion",
+      "baseline": {
+        "frames": 400,
+        "mean_us": 115.245,
+        "p50_us": 105.69,
+        "p95_us": 164.62,
+        "cpu_us": 119.2
+      },
+      "optimized": {
+        "frames": 400,
+        "mean_us": 102.581,
+        "p50_us": 93.49,
+        "p95_us": 150.24,
+        "cpu_us": 105.81
+      },
+      "speedup": 1.1234536610093486,
+      "target_met": false
+    },
+    {
+      "case": "map_motion_gui",
+      "baseline": {
+        "frames": 400,
+        "mean_us": 1353.716,
+        "p50_us": 1339.01,
+        "p95_us": 1513.06,
+        "cpu_us": 1364.48
+      },
+      "optimized": {
+        "frames": 400,
+        "mean_us": 1334.392,
+        "p50_us": 1324.98,
+        "p95_us": 1493.5,
+        "cpu_us": 1345.17
+      },
+      "speedup": 1.0144815016876598,
+      "target_met": false
+    },
+    {
+      "case": "map_steady",
+      "baseline": {
+        "frames": 400,
+        "mean_us": 86.178,
+        "p50_us": 84.79,
+        "p95_us": 91.25,
+        "cpu_us": 89.49
+      },
+      "optimized": {
+        "frames": 400,
+        "mean_us": 74.98,
+        "p50_us": 73.76,
+        "p95_us": 79.98,
+        "cpu_us": 77.88
+      },
+      "speedup": 1.1493464923979726,
+      "target_met": false
+    },
+    {
+      "case": "map_steady_gui",
+      "baseline": {
+        "frames": 400,
+        "mean_us": 173.708,
+        "p50_us": 156.32,
+        "p95_us": 256.66,
+        "cpu_us": 177.26
+      },
+      "optimized": {
+        "frames": 400,
+        "mean_us": 156.24,
+        "p50_us": 139.56,
+        "p95_us": 241.57,
+        "cpu_us": 160.19
+      },
+      "speedup": 1.1118023553507423,
+      "target_met": false
+    }
+  ]
+}

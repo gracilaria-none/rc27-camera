@@ -1,0 +1,3 @@
+#!/usr/bin/python3
+from robocon_map_v4.mapper import main
+main()

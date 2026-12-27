@@ -1,0 +1,41 @@
+imu_topic: /imu/data_raw
+camera_prefix: /rgbd_cube_and_tower_free
+camera_frame: ''  # 非空则严格匹配
+imu_to_base_rpy_deg: [0, 0, 0]
+camera_xyz: [0.18, 0.0, 0.55]
+camera_rpy_deg: [0, 0, 0]  # 光学坐标转为前左上后，相对于底盘的旋转
+fixed_camera_ready: false  # 实机标定并锁定机械臂后才改为 true
+matrix_degrees: false
+matrix_reference_deg: 0.0
+matrix_height_delta_m: 0.0  # 目标中心高度减相机高度
+stationary_seconds: 0.8
+zupt: false  # 实机默认使用显式静止信号，匀速与静止不可仅凭 IMU 区分
+max_gap: 0.15
+max_age: 0.25
+drift_warn_s: 5.0
+merge_m: 0.14
+min_hits: 3
+max_range: 4.0
+accel_sign: 1.0  # 若实测加速度方向与物理加速方向相反，设为 -1.0
+
+# 抓取反馈。仅用于地图，不会向执行器发命令。
+grasp_status_topic: /grasp/status
+grasp_lifted_topic: /grasp/lifted
+grasp_radius_m: 0.16       # 按抓取位置匹配，仅允许半径内恰好一个已确认目标
+grasp_target_s: 8.0       # 选定目标有效期
+grasp_timeout_s: 0.8      # 状态断流后不再显示抓稳
+grasp_guard_s: 0.8        # 抓取后原位置旧观测保护时间
+grasp_xy_base: []         # 可选固定抓取点 [向前, 向左]，单位 m，留空不猜测
+# 只对视野内且没有遮挡证据的旧目标累计连续缺失帧
+change_frames: 3
+missing_frames: 6
+revisit_gap_s: 0.35
+view_min_m: 0.30
+view_max_m: 3.0
+view_margin_px: 12
+view_max_objects: 20
+depth_topic: /camera/camera/aligned_depth_to_color/image_raw
+depth_scale: 0.0          # 0 自动按 16UC1 毫米、32FC1 米换算
+depth_sync_s: 0.04
+depth_clearance_m: 0.05
+require_depth: false      # true 表示无配准深度时只新增和修改，禁止因漏检删除

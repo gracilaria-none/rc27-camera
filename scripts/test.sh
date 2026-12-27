@@ -27,10 +27,12 @@ fi
 if [[ $mode == all || $mode == integration ]]; then
   python3 tools/check_pipeline.py
   python3 src/robocon_map/test/check_launch.py
+  python3 src/robocon_map_v4/test/check_launch.py
+  python3 src/robocon_map_v4/test/check_revisit.py
 fi
 # Timing requirements depend on the CPU, platform and DDS configuration.
 if [[ $mode == performance ]]; then
-  for package in rgbd_cube_and_tower_free rgbd_cube_and_tower_rt rgbd_cube_and_tower_arm; do
+  for package in rgbd_cube_and_tower_free rgbd_cube_and_tower_rt rgbd_cube_and_tower_arm rgbd_cube_and_tower_arm_fast; do
     ros2 run "$package" benchmark --frames 120 --check
     python3 "src/$package/test/check_stream.py" --frames 180
   done

@@ -45,18 +45,18 @@ def wait_for(node, processes, condition, description, timeout=15):
         rclpy.spin_once(node, timeout_sec=.02)
 
 
-def check_grasp():
+def check_grasp(package="grasp_detector"):
     with ExitStack() as stack:
         node = rclpy.create_node('check_grasp')
         stack.callback(node.destroy_node)
         statuses = []
         node.create_subscription(String, '/grasp/status', lambda m: statuses.append(m.data), 10)
-        proc = stack.enter_context(running('ros2', 'launch', 'grasp_detector', 'grasp.launch.py',
+        proc = stack.enter_context(running('ros2', 'launch', package, 'grasp.launch.py',
                                            'simulate:=true', 'scenario:=drop'))
         for state in ('GRASPED', 'DROPPED'):
             wait_for(node, [proc], lambda: state in statuses, f'grasp state {state}')
             statuses.clear()
-        print('PASS grasp: GRASPED -> DROPPED', flush=True)
+        print(f'PASS {package}: GRASPED -> DROPPED', flush=True)
 
 
 def packet(kind, payload, sequence):
@@ -130,6 +130,7 @@ if __name__ == '__main__':
     rclpy.init()
     try:
         check_grasp()
+        check_grasp("grasp_detector_fast")
         for name in ('free', 'rt'):
             check_mapping(name)
     finally:
