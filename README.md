@@ -8,21 +8,30 @@ ROBOCON「女娲补天」机器人感知工作区，面向 **Ubuntu 22.04 / ROS 
 
 | 分支 | 类型 | 交付物 | 一句话效果 |
 |---|---|---|---|
-| [`2204_ws`](https://github.com/gracilaria-none/rc27-camera/tree/2204_ws) | 集成工作区 | Ubuntu 22.04 / ROS 2 Humble | 一次构建 6 个包，在 Docker 中用虚拟串口和合成图像跑完整联调。 |
+| [`2204_ws`](https://github.com/gracilaria-none/rc27-camera/tree/2204_ws) | 集成工作区 | Ubuntu 22.04 / ROS 2 Humble | 一次构建 9 个包，在 Docker 中用虚拟串口和合成图像跑完整联调。 |
 | [`grasp_detector`](https://github.com/gracilaria-none/rc27-camera/tree/grasp_detector) | ROS 2 包（Python） | 真空吸盘抓取检测 | 用腕部 RGB-D 图像和试提信号区分抓稳、空抓、掉落与证据不足。 |
 | [`imu_map`](https://github.com/gracilaria-none/rc27-camera/tree/imu_map) | ROS 2 包（Python） | FDILink 串口驱动 | 解析加速度、角速度和四元数，按有效姿态帧发布 `/imu/data_raw`。 |
 | [`robocon_map`](https://github.com/gracilaria-none/rc27-camera/tree/robocon_map) | ROS 2 包（C++ / Python） | 场地定位与目标跟踪 | 将相机观测投影到场地，显示机器人位姿、路径和已确认目标。 |
 | [`rgbd_cube_and_tower_free`](https://github.com/gracilaria-none/rc27-camera/tree/rgbd_cube_and_tower_free) | ROS 2 包（C++ / Python） | Free · 无地面参考的目标识别 | 根据目标自身几何形状识别单箱、叠放和塔，适合看不到地面的视角。 |
 | [`rgbd_cube_and_tower_rt`](https://github.com/gracilaria-none/rc27-camera/tree/rgbd_cube_and_tower_rt) | ROS 2 包（C++ / Python） | RT · 移动相机目标识别 | 逐帧估计支撑面，识别单箱、叠放和塔，适合支撑面可见的移动相机。 |
 | [`rgbd_cube_and_tower_arm`](https://github.com/gracilaria-none/rc27-camera/tree/rgbd_cube_and_tower_arm) | ROS 2 包（C++ / Python） | ARM · 四轴机械臂末端视觉 | 从关节反馈求取相机位姿，输出相对 J1 轴心的水平距离和底座方位角。 |
+| [`rgbd_cube_and_tower_arm_fast`](https://github.com/gracilaria-none/rc27-camera/tree/rgbd_cube_and_tower_arm_fast) | ROS 2 包（C++ / Python） | ARM 视觉加速版 | 并行分割与分层拟合，输出沿用 ARM 话题和 J1 底座坐标约定。 |
+| [`robocon_map_v4`](https://github.com/gracilaria-none/rc27-camera/tree/robocon_map_v4) | ROS 2 包（C++ / Python） | 地图 V4 | 融合 IMU、相机观测和抓取反馈，跟踪目标并判断建塔位置。 |
+| [`grasp_detector_fast`](https://github.com/gracilaria-none/rc27-camera/tree/grasp_detector_fast) | ROS 2 包（C++ / Python） | 腕部抓取检测加速版 | 用 C++ 统计颜色与深度，保留试提、空抓和掉落判定。 |
 
 ## 各交付物的具体效果
 
-### `2204_ws` · 六包集成
+### `2204_ws` · 九包集成
 
 通过 Linux 虚拟串口送入 FDILink 数据，先后接入 Free、RT 的合成相机，检查地图是否确认红箱、双色箱和蓝塔，并验证 IMU 断流后进入 `lost`。抓取节点另用腕部相机模拟器测试。
 
-[无设备验证记录](https://github.com/gracilaria-none/rc27-camera/blob/2204_ws/docs/validation.md) 包含 238 项通过的 pytest 用例、1 项跳过的版权检查和 7 项联调结果。尚未接入真实硬件。
+[九包无设备验证](https://github.com/gracilaria-none/rc27-camera/blob/2204_ws/docs/fast_validation/README.md) 中，colcon 共报告 468 项检查，0 错误、0 失败、1 跳过，另有 15 项联调通过。尚未连接真实硬件。
+
+### 三个加速版的实测结果
+
+同机 Docker 回放中，ARM 提速 1.84 倍，地图 V4 相对 V3 无界面提速 1.12～1.16 倍，带界面提速 1.01～1.11 倍。抓取在标准模拟画面上提速 12.82 倍，加入噪声后为 5.50 倍。只有标准模拟抓取达到 10 倍。[查看场景、耗时和复测方法](https://github.com/gracilaria-none/rc27-camera/blob/2204_ws/docs/fast_validation/README.md)。
+
+ARM 和抓取沿用旧版话题。V4 默认使用 V3 话题。运行前请停止对应的旧节点，各独立分支首页均提供构建和模拟命令。
 
 ### `grasp_detector` · 抓取状态
 
