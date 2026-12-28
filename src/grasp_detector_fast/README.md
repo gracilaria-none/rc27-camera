@@ -2,6 +2,13 @@
 
 Ubuntu 22.04 / ROS 2 Humble。保留 grasp_detector 节点名、参数和 /grasp 话题，启动前请停止原版。
 
+与 ARM 共用一台已启动的相机时，构建两个 Fast 包后运行
+`ros2 launch rgbd_cube_and_tower_arm_fast shared_camera.launch.py source:=external`。
+默认相机命名空间为 `/camera/camera`，控制器仍需发布 `/grasp/lifted`。
+见[共享相机配置与无设备测试](../../docs/shared_camera.md)。
+
+仅测试抓取节点时可单独启动模拟器。
+
 ```bash
 ros2 launch grasp_detector_fast grasp.launch.py simulate:=true scenario:=drop
 ```

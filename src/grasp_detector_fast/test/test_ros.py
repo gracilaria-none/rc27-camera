@@ -107,3 +107,22 @@ def test_scenario_change_rejection_and_replay(detector):
         assert camera.mode == camera.get_parameter('scenario').value == 'drop'
     finally:
         camera.destroy_node()
+
+
+def test_camera_depth_units():
+    from grasp_detector_fast.detector import calibrated_depth
+    raw = np.array([[0, 320, 65535]], dtype=np.uint16)
+    assert calibrated_depth(raw, 0.) is raw
+    assert calibrated_depth(raw, .001) is raw
+    metres = calibrated_depth(raw, .0005)
+    assert metres.dtype == np.float32 and metres[0, 1] == pytest.approx(.16)
+    assert metres[0, 0] == 0 and np.isnan(metres[0, 2])
+    assert raw[0, 2] == 65535
+    assert calibrated_depth(metres, 1.) is metres
+    assert calibrated_depth(metres, 0.) is metres
+
+
+def test_camera_topic_defaults(detector):
+    assert detector.get_parameter('color_topic').value == '/camera/camera/color/image_raw'
+    assert detector.get_parameter('depth_topic').value == '/camera/camera/aligned_depth_to_color/image_raw'
+    assert not detector.get_parameter('reliable_input').value

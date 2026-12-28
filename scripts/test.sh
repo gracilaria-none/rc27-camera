@@ -26,6 +26,7 @@ if [[ $mode == all || $mode == unit ]]; then
 fi
 if [[ $mode == all || $mode == integration ]]; then
   python3 tools/check_pipeline.py
+  python3 tools/check_shared_camera.py
   python3 src/robocon_map/test/check_launch.py
   python3 src/robocon_map_v4/test/check_launch.py
   python3 src/robocon_map_v4/test/check_revisit.py

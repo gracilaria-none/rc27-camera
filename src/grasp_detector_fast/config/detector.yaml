@@ -1,9 +1,11 @@
 grasp_detector:
   ros__parameters:
     # 实机输入，彩色图和深度图须像素对齐、分辨率一致，时间戳使用同一时钟。
-    color_topic: /camera/color/image_raw
-    depth_topic: /camera/aligned_depth_to_color/image_raw
+    color_topic: /camera/camera/color/image_raw
+    depth_topic: /camera/camera/aligned_depth_to_color/image_raw
     lifted_topic: /grasp/lifted
+    depth_scale: 0.0  # 0 自动识别 16UC1 毫米或 32FC1 米
+    reliable_input: false  # 默认兼容传感器的 Best Effort 和 Reliable 发布者
     sync_slop_s: 0.04
     frame_timeout_s: 0.6
 

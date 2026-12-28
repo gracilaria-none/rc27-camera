@@ -1,7 +1,12 @@
 # ARM 全分辨率加速版
 
 Ubuntu 22.04 / ROS 2 Humble。保留原节点名称、话题和配置，不能与原版同时向同一组话题发布。
-加载工作空间后运行：
+
+与 `grasp_detector_fast` 共用一台已启动的相机时，构建两个 Fast 包后运行
+`ros2 launch rgbd_cube_and_tower_arm_fast shared_camera.launch.py source:=external`。
+无设备时改用 `source:=synthetic`。见[共享相机配置与测试](../../docs/shared_camera.md)。
+
+单独运行 ARM 检测和基准测试
 
 ```bash
 ros2 launch rgbd_cube_and_tower_arm_fast cube_and_tower.launch.py source:=synthetic dashboard:=false

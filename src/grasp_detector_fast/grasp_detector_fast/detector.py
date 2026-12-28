@@ -5,6 +5,7 @@ import math
 import time
 
 import cv2
+import numpy as np
 from cv_bridge import CvBridge, CvBridgeError
 from message_filters import ApproximateTimeSynchronizer, Subscriber
 from rcl_interfaces.msg import ParameterDescriptor
@@ -12,7 +13,7 @@ import rclpy
 from rclpy.clock import Clock, ClockType
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from rclpy.time import Time
 from sensor_msgs.msg import Image
 from std_msgs.msg import Bool, Float32, String
@@ -38,6 +39,16 @@ def check_image(msg, formats):
         raise ValueError('Invalid Image dimensions or row stride')
 
 
+def calibrated_depth(raw, scale):
+    """Keep standard ROS encodings zero-copy and honor a shared camera scale."""
+    if not scale or scale == (.001 if raw.dtype == np.uint16 else 1.):
+        return raw
+    metres = np.multiply(raw, scale, dtype=np.float32)
+    if raw.dtype == np.uint16:
+        metres[raw == 65535] = np.nan
+    return metres
+
+
 class Detector(Node):
     def __init__(self):
         super().__init__('grasp_detector')
@@ -48,9 +59,16 @@ class Detector(Node):
         self.vision = read_config(param, VisionConfig)
         self.tracker = GraspTracker(read_config(param, TrackingConfig))
         self.bridge = CvBridge()
-        rgb = param('color_topic', '/camera/color/image_raw').value
-        depth = param('depth_topic', '/camera/aligned_depth_to_color/image_raw').value
+        rgb = param('color_topic', '/camera/camera/color/image_raw').value
+        depth = param('depth_topic', '/camera/camera/aligned_depth_to_color/image_raw').value
         phase = param('lifted_topic', '/grasp/lifted').value
+        self.depth_scale = param('depth_scale', 0.0).value
+        if not math.isfinite(self.depth_scale) or self.depth_scale < 0:
+            raise ValueError('depth_scale must be finite and non-negative')
+        reliable = param('reliable_input', False).value
+        sensor_qos = (QoSProfile(depth=qos_profile_sensor_data.depth,
+                                 reliability=ReliabilityPolicy.RELIABLE)
+                      if reliable else qos_profile_sensor_data)
         slop = param('sync_slop_s', 0.04).value
         self.timeout = param('frame_timeout_s', 0.6).value
         if not (math.isfinite(self.timeout) and 0 < slop < self.timeout):
@@ -73,8 +91,8 @@ class Detector(Node):
             ]
         }
         self.phase_sub = self.create_subscription(Bool, phase, self.on_lift, 10)
-        self.rgb_sub = Subscriber(self, Image, rgb, qos_profile=qos_profile_sensor_data)
-        self.depth_sub = Subscriber(self, Image, depth, qos_profile=qos_profile_sensor_data)
+        self.rgb_sub = Subscriber(self, Image, rgb, qos_profile=sensor_qos)
+        self.depth_sub = Subscriber(self, Image, depth, qos_profile=sensor_qos)
         self.sync = ApproximateTimeSynchronizer([self.rgb_sub, self.depth_sub], 8, slop)
         self.sync.registerCallback(self.on_images)
         self.watchdog = self.create_timer(
@@ -117,7 +135,7 @@ class Detector(Node):
             check_image(depth, {'16UC1': 2, '32FC1': 4})
             bgr = self.bridge.imgmsg_to_cv2(rgb, 'bgr8')
             z = self.bridge.imgmsg_to_cv2(depth, 'passthrough')
-            obs = observe(bgr, z, self.vision)
+            obs = observe(bgr, calibrated_depth(z, self.depth_scale), self.vision)
         except (ValueError, TypeError, CvBridgeError, cv2.error, RuntimeError) as exc:
             self.get_logger().warning(str(exc), throttle_duration_sec=3.0)
             self.tracker.interrupt()
